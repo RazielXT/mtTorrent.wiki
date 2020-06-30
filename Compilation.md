@@ -1,10 +1,12 @@
+#### Current distribution 
 mtTorrent is currently only distributed with Visual Studio project files ([Solution file](https://github.com/RazielXT/mtTorrent/blob/master/mtTorrent.sln)), but the code is written with cross-platform in mind and besides OS specific functionality does not restrict its possible usage.
+
 
 #### Third party libraries
 For compilation of mtLibrary you need:
 * Asio for networking ([Home](https://think-async.com/Asio/), [Git](https://github.com/chriskohlhoff/asio))
-* Pugixml ([Git](https://github.com/zeux/pugixml))
-* optionally OpenSSL ([Home]https://www.openssl.org, [Precompiled](https://www.npcglib.org/~stathis/blog/precompiled-openssl/))
+* Pugixml ([Home](https://pugixml.org), [Git](https://github.com/zeux/pugixml))
+* optionally OpenSSL ([Home](https://www.openssl.org), [Precompiled](https://www.npcglib.org/~stathis/blog/precompiled-openssl/))
 
 Default configurations expect their respective versions in directory besides mtTorrent project path.
 
