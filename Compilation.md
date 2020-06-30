@@ -8,7 +8,7 @@ For compilation of mtTorrent library you need:
 * Pugixml ([Home](https://pugixml.org), [Git](https://github.com/zeux/pugixml))
 * optionally for HTTPS support OpenSSL ([Home](https://www.openssl.org), [Precompiled](https://www.npcglib.org/~stathis/blog/precompiled-openssl/))
 
-Default configurations expect their respective versions in directory besides mtTorrent project path.
+Default configurations expect libraries in same directory as mtTorrent repository folder.
 
 
 #### Compilation targets
