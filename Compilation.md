@@ -3,7 +3,7 @@ mtTorrent is currently only distributed with Visual Studio project files ([Solut
 
 
 #### Third party libraries
-For compilation of mtLibrary you need:
+For compilation of mtTorrent library you need:
 * Asio for networking ([Home](https://think-async.com/Asio/), [Git](https://github.com/chriskohlhoff/asio))
 * Pugixml ([Home](https://pugixml.org), [Git](https://github.com/zeux/pugixml))
 * optionally OpenSSL ([Home](https://www.openssl.org), [Precompiled](https://www.npcglib.org/~stathis/blog/precompiled-openssl/))
