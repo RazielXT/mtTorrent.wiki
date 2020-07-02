@@ -31,7 +31,7 @@ int main()
 
 ### Initialization
 
-As first step, you need to initialize library internals by creating core object. Core object provides interface for accessing torrents and registering event alerts. Library is deinitialized with returned core object destructor. Library automatically saves and loads current torrents state during these steps.
+All API classes are availabled [here](https://github.com/RazielXT/mtTorrent/tree/master/mtTorrent/Api). As first step, you need to initialize library internals by creating core object. Core object provides interface for accessing torrents and registering event alerts. Library is deinitialized with returned core object destructor. Library automatically saves and loads current torrents state during these steps.
 ```cpp
 auto core = mttApi::Core::create();
 ```
