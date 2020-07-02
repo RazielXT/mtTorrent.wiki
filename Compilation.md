@@ -13,3 +13,9 @@ Default configurations expect libraries in same directory as mtTorrent repositor
 #### Compilation targets
 Library supports static/dynamic library, MT/MD compilation configurations. Default Visual Studio compilation targets are for dynamic library with /MD (dynamically linked build of the Visual C++ runtime library).
 
+#### Compilation projects
+Current projects include:
+* mtTorrent - main project containing full library
+* SdkExample - example usage of mtTorrent API
+* mtTorrentLiteGui - example usage of mtTorrent library in bigger .NET GUI project
+* countryIpListParser - utility for creating packed file used for country by ip lookup, optional
