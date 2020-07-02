@@ -2,7 +2,7 @@
 Welcome to the mtTorrent wiki!
 
 * [[Compilation]]
-* [[SDK Example]]
+* [[Basics Tutorial]]
 * [[Binary interface]]
 * [[Gui Client]]
 
