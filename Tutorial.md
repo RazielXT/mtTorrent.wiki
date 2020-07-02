@@ -1,7 +1,7 @@
 Repository includes [SdkExample](https://github.com/RazielXT/mtTorrent/tree/master/SdkExample) project showing usage of mtTorrent C++ API. Shortest downloading code can look like this:
 
 ```cpp
-#include "Api\Core.h"
+#include "Api/Core.h"
 #include <thread>         // std::this_thread::sleep_for
 #include <chrono>
 #include <iostream>
@@ -31,14 +31,14 @@ int main()
 
 ### Initialization
 
-All API classes are availabled [here](https://github.com/RazielXT/mtTorrent/tree/master/mtTorrent/Api). As first step, you need to initialize library internals by creating core object. Core object provides interface for accessing torrents and registering event alerts. Library is deinitialized with returned core object destructor. Library automatically saves and loads current torrents state during these steps.
+Whole API interface is available [here](https://github.com/RazielXT/mtTorrent/tree/master/mtTorrent/Api). As first step, you need to initialize library internals by creating `mttApi::Core` object. Core object provides interface for accessing torrents and registering event alerts. Library is deinitialized in Core destructor. Library automatically saves and loads current state during these steps.
 ```cpp
 auto core = mttApi::Core::create();
 ```
 
 ### Torrent instances
 
-You can add new instance of torrent by either `Core::addFile` or `Core::addMagnet` calls to Core. Calls return pair of Status and if possible Torrent object instance. In case of torrent file, instance is ready for start. In case of magnet, metadata download is automatically started.
+You can add new instance of torrent by either `Core::addFile` or `Core::addMagnet` calls. Calls return pair of Status and if possible (success or torrent already exists) Torrent object instance. In case of torrent file, instance is ready for start. In case of magnet link, metadata download is automatically started.
 ```cpp
 auto[status, torrent] = core->addFile("path/to/torrent/file.torrent");
 auto[status2, torrent2] = core->addMagnet("magnetlink");
@@ -50,13 +50,13 @@ auto torrents = core->getTorrents();
 for (auto t : torrents)
 	std::cout << torrent->name() << std::endl;
 ```
-You can remove torrent, and optionally downloaded files, by calling `Core::removeTorrent` with torrent specific hash.
+You can remove torrent, and optionally downloaded files, by calling `Core::removeTorrent` with torrent hash.
 ```cpp
 core->removeTorrent(torrent->getFileInfo().info.hash, true);
 ```
 ### Torrent object
 
-Using torrent object, you can access a control its current state. To start downloading torrent call `Torrent::start`, to stop downloading or any other active task leading to downloading (as metadata download or file checks) call `Torrent::stop`. To find out if torrent was started you can call `Torrent::getActiveState`. To get information about currently running state use `Torrent::getState`.
+Using torrent object, you can access and control its current state. To start downloading call `Torrent::start`, to stop downloading or any other active task besides downloading (as metadata download or file checks) call `Torrent::stop`. To find out if torrent was started you can call `Torrent::getActiveState`. To get information about currently running state use `Torrent::getState`.
 
 ```cpp
 auto state = torrent->getState();
