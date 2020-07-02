@@ -79,4 +79,4 @@ default:
 }
 ```
 
-`Torrent::State::Interrupted` is set in case torrent failed in its task and had to be automatically stopped. To check happened error see `Torrent::getLastError`.
+`Torrent::State::Interrupted` is set in case torrent failed in its task and had to be automatically stopped. To get happened error call `Torrent::getLastError`.
