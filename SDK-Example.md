@@ -44,13 +44,13 @@ auto[status, torrent] = core->addFile("path/to/torrent/file.torrent");
 auto[status2, torrent2] = core->addMagnet("magnetlink");
 ```
 
-Full list of existing torrents can be received with call `getTorrents`.
+Full list of existing torrents can be received with call `Core::getTorrents`.
 ```cpp
 auto torrents = core->getTorrents();
 for (auto t : torrents)
 	std::cout << torrent->name() << std::endl;
 ```
-You can remove torrent, and optionally downloaded files, by calling `removeTorrent` with torrent specific hash.
+You can remove torrent, and optionally downloaded files, by calling `Core::removeTorrent` with torrent specific hash.
 ```cpp
 core->removeTorrent(torrent->getFileInfo().info.hash, true);
 ```
