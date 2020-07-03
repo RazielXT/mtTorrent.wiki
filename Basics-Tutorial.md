@@ -1,3 +1,13 @@
+#### Content
+* [Initialization](#Initialization)
+* [Torrent instances](#Torrent-instances)
+* [Torrent object](#Torrent-object)
+* [Download progress](#Download-progress)
+* [Downloading](#Downloading)
+* [Magnet](#Magnet)
+
+***
+
 Repository includes [SdkExample](https://github.com/RazielXT/mtTorrent/tree/master/SdkExample) project showing usage of mtTorrent C++ API. Shortest downloading code can look like this:
 
 ```cpp
@@ -28,7 +38,6 @@ int main()
 ```
 
 ***
-
 ### Initialization
 
 Whole API interface is available [here](https://github.com/RazielXT/mtTorrent/tree/master/mtTorrent/Api). As first step, you need to initialize library internals by creating `mttApi::Core` object. Core object provides interface for accessing torrents and registering event alerts. Library is deinitialized in Core destructor. Library automatically saves and loads current state during these steps.
@@ -80,3 +89,96 @@ default:
 ```
 
 `Torrent::State::Interrupted` is set in case torrent failed in its task and had to be automatically stopped. To get happened error call `Torrent::getLastError`.
+
+Torrent files (.torrent) contain all metadata information needed to start downloading. This includes list of files, pieces (segments to be downloaded individually) or creation info. To get parsed torrent file info call `Torrent::getFileInfo`.
+```cpp
+auto& torrentFile = torrent->getFileInfo();
+
+if (!torrentFile.about.createdBy.empty())
+	std::cout << "Torrent created by " << torrentFile.about.createdBy << std::endl;;
+
+for (auto& file : torrentFile.info.files)
+{
+	std::cout << "File: " << file.path.back() << std::endl;
+	std::cout << "File size: " << file.size << std::endl;
+
+	//subdirectory
+	if (file.path.size() > 1)
+	{
+		std::string fileDirectory;
+		for (size_t i = 0; i < file.path.size() - 1; i++)
+			fileDirectory += file.path[i] + "\\";
+
+		std::cout << "Directory: " << fileDirectory << std::endl;
+	}
+}
+
+std::cout << "Torrent divided into " << torrentFile.info.pieces.size() << " pieces, with piece size " << torrentFile.info.pieceSize << std::endl;
+```
+### Download progress
+To get general information about current state of progress you can call methods such as:
+* `Torrent::finished`, `Torrent::selectionFinished` - all (selected) files in torrent were downloaded
+* `Torrent::currentProgress`, `Torrent::currentSelectionProgress` - progress of downloading in range of 0-1
+* `Torrent::getFilesProgress` - progress in range of 0-1 for each file separately
+* `Torrent::downloaded` - finished sum in bytes
+
+By default all torrent files are selected for download. You can get current selection by calling `Torrent::getFilesSelection` and set by `Torrent::selectFiles`. Additionally you can select download priority (order) by calling `Torrent::setFilesPriority`.
+
+All files are saved to default download location in `mtt::config`. If you want to change this location, call `Torrent::setLocationPath`. If files already exist, they will be moved to new path.
+
+```cpp
+auto selection = torrent->getFilesSelection();
+
+std::vector<bool> newSelection;
+std::vector<mtt::Priority> newPriority;
+
+for (auto s : selection.files)
+{
+	newSelection.push_back(!s.selected);
+	newPriority.push_back(mtt::Priority::High);
+}
+
+torrent->selectFiles(newSelection);
+torrent->setFilesPriority(newPriority);
+torrent->setLocationPath("path\\to\\new\\download\\path");
+
+if (!torrent->selectionFinished())
+	std::cout << "Selection progress: " << torrent->currentSelectionProgress() * 100 << "%%\n";
+```
+### Downloading
+
+You can check current downloading state information with `mttApi::FileTransfer` object, which is accessible through `Torrent::getFileTransfer`. It contains information about current transfer speeds, connected peers and active requests.
+```cpp
+auto transfer = torrent->getFileTransfer();
+
+std::cout << "Current download speed: " << transfer->getDownloadSpeed() << " bytes per second" << std::endl;
+
+auto peers = transfer->getPeersInfo();
+
+std::cout << "Currently connected to " << peers.size() << " peers" << std::endl;
+
+for (auto& peer : peers)
+	std::cout << "Address: " << peer.address << ", speed " << peer.downloadSpeed << ", torrent client" << peer.client << std::endl;
+
+std::cout << "Currently downloading " << transfer->getCurrentRequestsCount() << " pieces" << std::endl;
+```
+
+### Magnet
+
+In case torrent is added using magnet link, torrent file metadata needs to be downloaded from other peers before download can start. You can access metadata download progress information using `mttApi::MagnetDownload` from `Torrent::getMagnetDownload`. **If there is no magnet information, this object is nullptr**. You can check current state using `MagnetDownload::getState`. Object also offers readable logs using `MagnetDownload::getDownloadLog`.
+```cpp
+if (auto magnet = torrent->getMagnetDownload())
+{
+	mtt::MetadataDownloadState state = magnet->getState();
+
+	if(!state.finished && state.partsCount)
+		std::cout << "Metadata  progress " << state.receivedParts << "/" << state.partsCount << std::endl;
+
+	std::vector<std::string> logs;
+	if (auto count = magnet->getDownloadLog(logs, 0))
+	{
+		for (auto& log : logs)
+			std::cout << "Metadata log: " << log << std::endl;
+	}
+}
+```
