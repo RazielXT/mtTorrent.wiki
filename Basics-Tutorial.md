@@ -2,7 +2,7 @@
 * [Initialization](#Initialization)
 * [Torrent instances](#Torrent-instances)
 * [Torrent object](#Torrent-object)
-* [Download progress](#Download-progress)
+* [File progress](#File-progress)
 * [Downloading](#Downloading)
 * [Magnet](#Magnet)
 
@@ -115,7 +115,7 @@ for (auto& file : torrentFile.info.files)
 
 std::cout << "Torrent divided into " << torrentFile.info.pieces.size() << " pieces, with piece size " << torrentFile.info.pieceSize << std::endl;
 ```
-### Download progress
+### File progress
 To get general information about current state of progress you can call methods such as:
 * `Torrent::finished`, `Torrent::selectionFinished` - all (selected) files in torrent were downloaded
 * `Torrent::currentProgress`, `Torrent::currentSelectionProgress` - progress of downloading in range of 0-1
