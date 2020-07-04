@@ -164,7 +164,7 @@ auto peers = transfer->getPeersInfo();
 std::cout << "Currently connected to " << peers.size() << " peers" << std::endl;
 
 for (auto& peer : peers)
-	std::cout << "Address: " << peer.address << ", speed " << peer.downloadSpeed << ", torrent client" << peer.client << std::endl;
+	std::cout << "Address " << peer.address << ", speed " << peer.downloadSpeed << ", torrent client " << peer.client << std::endl;
 
 std::cout << "Currently downloading " << transfer->getCurrentRequestsCount() << " pieces" << std::endl;
 ```
