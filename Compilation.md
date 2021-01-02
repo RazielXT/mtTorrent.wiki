@@ -13,7 +13,7 @@ Default configurations expect libraries in same directory as mtTorrent repositor
 
 
 #### Compilation targets
-Windows:
+Visual Studio:
 * Library supports static/dynamic library, MT/MD compilation configurations. Default Visual Studio compilation targets are for dynamic library with /MD (dynamically linked build of the Visual C++ runtime library).
 
 CMake:
