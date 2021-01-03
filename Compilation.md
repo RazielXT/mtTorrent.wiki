@@ -10,7 +10,7 @@ For compilation of mtTorrent library you need:
 * optionally for HTTPS support OpenSSL ([Home](https://www.openssl.org), [Precompiled](https://www.npcglib.org/~stathis/blog/precompiled-openssl/))
 * ImGui for SdkGuiExample project ([Git](https://github.com/ocornut/imgui))
 
-Asio and ImGui are included as submodules
+Asio and ImGui are included as git submodules
 
 #### Compilation targets
 Visual Studio:
