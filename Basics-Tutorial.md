@@ -31,7 +31,7 @@ int main()
 
 		while (!torrent->finished())
 		{
-			std::cout << torrent->name() << " progress: " << torrent->currentProgress() * 100 << "%%\n";
+			std::cout << torrent->name() << " progress: " << torrent->progress() * 100 << "%%\n";
 			std::this_thread::sleep_for(std::chrono::seconds(1));
 		}
 	}
@@ -121,8 +121,8 @@ std::cout << "Torrent divided into " << torrentFile.info.pieces.size() << " piec
 ### File progress
 To get general information about current state of progress you can call methods such as:
 * `Torrent::finished`, `Torrent::selectionFinished` - all (selected) files in torrent were downloaded
-* `Torrent::currentProgress`, `Torrent::currentSelectionProgress` - progress of downloading in range of 0-1
-* `Torrent::getFilesProgress` - progress in range of 0-1 for each file separately
+* `Torrent::progress`, `Torrent::selectionProgress` - progress of downloading in range of 0-1
+* `Torrent::getFilesProgress` - progress in range of 0-1 for each file separately and count of finished pieces
 * `Torrent::downloaded` - finished sum in bytes
 
 By default all torrent files are selected for download. You can get current selection by calling `Torrent::getFilesSelection` and set by `Torrent::selectFiles`. Additionally you can select download priority (order) by calling `Torrent::setFilesPriority`.
@@ -146,7 +146,7 @@ torrent->setFilesPriority(newPriority);
 torrent->setLocationPath("path\\to\\new\\download\\path");
 
 if (!torrent->selectionFinished())
-	std::cout << "Selection progress: " << torrent->currentSelectionProgress() * 100 << "%%\n";
+	std::cout << "Selection progress: " << torrent->selectionProgress() * 100 << "%%\n";
 ```
 
 If there is detected any change to saved files outside of the library, they will be checked before torrent can start. You can get current check progress with `Torrent::checkingProgress`. Check can be also forced by calling `Torrent::checkFiles`.
