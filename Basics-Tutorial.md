@@ -125,7 +125,7 @@ To get general information about current state of progress you can call methods 
 * `Torrent::getFilesProgress` - progress in range of 0-1 for each file separately and count of finished pieces
 * `Torrent::downloaded` - finished sum in bytes
 
-By default all torrent files are selected for download. You can get current selection by calling `Torrent::getFilesSelection` and set by `Torrent::selectFiles`. Additionally you can select download priority (order) by calling `Torrent::setFilesPriority`.
+By default all torrent files are selected for download. You can get current selection by calling `Torrent::getFilesSelection` and set all by `Torrent::selectFiles` or by specific file by index `Torrent::selectFile`. Additionally you can select download priority (order) by calling `Torrent::setFilesPriority`.
 
 All files are saved to default download location in `mtt::config`. If you want to change this location, call `Torrent::setLocationPath`. If files already exist, they will be moved to new path.
 
