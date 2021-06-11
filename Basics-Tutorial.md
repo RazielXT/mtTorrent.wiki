@@ -110,7 +110,7 @@ for (auto& file : torrentFile.info.files)
 	{
 		std::string fileDirectory;
 		for (size_t i = 0; i < file.path.size() - 1; i++)
-			fileDirectory += file.path[i] + "\\";
+			fileDirectory += file.path[i] + "/";
 
 		std::cout << "Directory: " << fileDirectory << std::endl;
 	}
@@ -143,7 +143,7 @@ for (auto s : selection.files)
 
 torrent->selectFiles(newSelection);
 torrent->setFilesPriority(newPriority);
-torrent->setLocationPath("path\\to\\new\\download\\path");
+torrent->setLocationPath("path/to/new/download/path");
 
 if (!torrent->selectionFinished())
 	std::cout << "Selection progress: " << torrent->selectionProgress() * 100 << "%%\n";
