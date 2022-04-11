@@ -64,7 +64,7 @@ for (auto t : torrents)
 ```
 You can remove torrent, and optionally downloaded files, by calling `Core::removeTorrent` with torrent/hash.
 ```cpp
-core->removeTorrent(torrentPtr, true);
+core->removeTorrent(torrent, true);
 // or
 core->removeTorrent(torrent->getFileInfo().info.hash, true);
 ```
