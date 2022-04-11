@@ -62,8 +62,10 @@ auto torrents = core->getTorrents();
 for (auto t : torrents)
 	std::cout << torrent->name() << std::endl;
 ```
-You can remove torrent, and optionally downloaded files, by calling `Core::removeTorrent` with torrent hash.
+You can remove torrent, and optionally downloaded files, by calling `Core::removeTorrent` with torrent/hash.
 ```cpp
+core->removeTorrent(torrentPtr, true);
+// or
 core->removeTorrent(torrent->getFileInfo().info.hash, true);
 ```
 ### Torrent info
