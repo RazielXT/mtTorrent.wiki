@@ -243,6 +243,15 @@ for (auto& alert : alerts)
 To configure library parameters, configuration is accessible through `mtt::config` namespace. There are 2 types of configurations, Internal and External. They can be configured by calling `mtt::config::setValues`. Last External settings are loaded automatically during `Core` creation. Besides identification (hashId), Internal settings are not saved and if needed should be configured before `Core` creation.
 
 ```cpp
+
+auto internalSetting = mtt::config::getInternal();
+internalSetting.stateFolder = "./State/";
+mtt::config::setInternalValues(internalSetting);
+
+auto core = mttApi::Core::create();
+
+...
+
 auto settings = mtt::config::getExternal();
 
 settings.files.defaultDirectory = "./";
