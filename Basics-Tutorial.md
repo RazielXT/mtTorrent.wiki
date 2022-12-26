@@ -100,7 +100,7 @@ Torrent files (.torrent) contain all metadata information needed to start downlo
 auto& torrentFile = torrent->getFileInfo();
 
 if (!torrentFile.about.createdBy.empty())
-	std::cout << "Torrent created by " << torrentFile.about.createdBy << std::endl;;
+	std::cout << "Torrent created by " << torrentFile.about.createdBy << std::endl;
 
 for (auto& file : torrentFile.info.files)
 {
