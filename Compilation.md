@@ -7,7 +7,7 @@ mtTorrent is currently distributed with:
 #### Third party libraries
 For compilation of mtTorrent library you need:
 * Asio for networking ([Home](https://think-async.com/Asio/), [Git](https://github.com/chriskohlhoff/asio))
-* optionally for HTTPS support OpenSSL ([Home](https://www.openssl.org), [Precompiled](https://www.npcglib.org/~stathis/blog/precompiled-openssl/))
+* optionally for HTTPS support OpenSSL ([Home](https://www.openssl.org))
 * ImGui for SdkGuiExample project ([Git](https://github.com/ocornut/imgui))
 
 Asio and ImGui are included as git submodules
