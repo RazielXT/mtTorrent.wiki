@@ -15,7 +15,7 @@ Repository includes [SdkExample](https://github.com/RazielXT/mtTorrent/tree/mast
 
 ```cpp
 #include "Api/Core.h"
-#include <thread>         // std::this_thread::sleep_for
+#include <thread>
 #include <chrono>
 #include <iostream>
 
@@ -70,24 +70,24 @@ core->removeTorrent(torrent->getFileInfo().info.hash, true);
 ```
 ### Torrent info
 
-Using torrent object, you can access and control its current state. To start downloading call `Torrent::start`, to stop downloading or any other active task (as metadata download or file checks) call `Torrent::stop`. To find out if torrent was started you can call `Torrent::getActiveState`. To get information about currently running state use `Torrent::getState`.
+Using torrent object, you can access and control its current state. To start downloading call `Torrent::start`, to stop downloading or any other active task (as metadata download or file checks) call `Torrent::stop`. To find out if torrent was started you can call `Torrent::isStarted`. To get information about currently running state use `Torrent::getState`.
 
 ```cpp
 auto state = torrent->getState();
 
 switch (state)
 {
-case mttApi::Torrent::State::CheckingFiles:
+case mttApi::Torrent::State::Active:
 	break;
-case mttApi::Torrent::State::DownloadingMetadata:
+case mttApi::Torrent::State::Stopping:
 	break;
-case mttApi::Torrent::State::Downloading:
-	break;
-case mttApi::Torrent::State::Seeding:
+case mttApi::Torrent::State::Stopped:
 	break;
 case mttApi::Torrent::State::Interrupted:
 	break;
-case mttApi::Torrent::State::Inactive:
+case mttApi::Torrent::State::CheckingFiles:
+	break;
+case mttApi::Torrent::State::DownloadingMetadata:
 default:
 	break;
 }
@@ -157,11 +157,11 @@ If there is detected any change to saved files outside of the library, they will
 
 You can check current downloading state information with `mttApi::FileTransfer` object, which is accessible through `Torrent::getFileTransfer`. It contains information about current transfer speeds, connected peers and active requests.
 ```cpp
-auto transfer = torrent->getFileTransfer();
+auto& transfer = torrent->getFileTransfer();
 
-std::cout << "Current download speed: " << transfer->getDownloadSpeed() << " bytes per second" << std::endl;
+std::cout << "Current download speed: " << transfer.getDownloadSpeed() << " bytes per second" << std::endl;
 
-auto peers = transfer->getPeersInfo();
+auto peers = transfer.getPeersInfo();
 
 std::cout << "Currently connected to " << peers.size() << " peers" << std::endl;
 
@@ -195,12 +195,12 @@ if (auto magnet = torrent->getMagnetDownload())
 Information about finding peers can be accessed using `mttApi::Peers` from `Torrent::getPeers`. To get information about all peer sources call `Peers::getSourcesInfo`. This includes trackers, _DHT_, _PEX_ (peers exchange) and remotely connected peers.
 
 ```cpp
-auto peers = torrent->getPeers();
+auto& peers = torrent->getPeers();
 
-std::cout << "Found peers " << peers->receivedCount() << std::endl;
-std::cout << "Connected peers " << peers->connectedCount() << std::endl;
+std::cout << "Found peers " << peers.receivedCount() << std::endl;
+std::cout << "Connected peers " << peers.connectedCount() << std::endl;
 
-auto sources = peers->getSourcesInfo();
+auto sources = peers.getSourcesInfo();
 for (auto source : sources)
 {
 	if(source.state >= mtt::TrackerState::Connected)
@@ -208,10 +208,10 @@ for (auto source : sources)
 }
 
 //force refresh
-peers->refreshSource(sources.front().hostname);
+peers.refreshSource(sources.front().hostname);
 
 //connect locally running client
-peers->connect("127.0.0.1:55555");
+peers.connect("127.0.0.1:55555");
 ```
 Peers can provide information about peer country based on its address. To use this feature, library needs [compiled file with ip country list](https://github.com/RazielXT/mtTorrent/tree/master/countryIpListParser/ipclist) in application Data folder (see `mtt::config::Internal::programFolderPath`).
 
@@ -220,22 +220,20 @@ Peers can provide information about peer country based on its address. To use th
 You can register to be notified about some events. To register to Alerts about events call `Core::registerAlerts` with flags where you logical OR all wanted `mtt::AlertId` alert types. To check for occurred alerts, you need to periodically call `Core::popAlerts`. Based on alert id, `mtt::AlertMessage` can be cast to specific message subtype.
 
 ```cpp
-core->registerAlerts((int)mtt::AlertId::MetadataFinished | (int)mtt::AlertId::TorrentAdded);
+core->registerAlerts(mtt::Alerts::Id::MetadataFinished | mtt::Alerts::Category::Torrent);
 
 //...
 
 auto alerts = core->popAlerts();
 for (auto& alert : alerts)
 {
-	if (alert->id == mtt::AlertId::MetadataFinished)
+	if (alert->id == mtt::Alerts::Id::MetadataFinished)
 	{
-		auto hash = alert->getAs<mtt::MetadataAlert>()->hash;
-		std::cout << core->getTorrent(hash)->name() << " finished" << std::endl;
+		std::cout << alert->getAs<mtt::MetadataAlert>()->torrent->name() << " metadata finished" << std::endl;
 	}
-	else if (alert->id == mtt::AlertId::TorrentAdded)
+	else if (alert->id == mtt::Alerts::Id::TorrentAdded)
 	{
-		auto hash = alert->getAs<mtt::TorrentAlert>()->hash;
-		std::cout << core->getTorrent(hash)->name() << " added" << std::endl;
+		std::cout << alert->getAs<mtt::TorrentAlert>()->torrent->name() << " added" << std::endl;
 	}
 }
 ```
