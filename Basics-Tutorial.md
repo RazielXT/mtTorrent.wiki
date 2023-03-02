@@ -241,7 +241,7 @@ for (auto& alert : alerts)
 
 ### Configuration
 
-To configure library parameters, configuration is accessible through `mtt::config` namespace. There are 2 types of configurations, Internal and External. They can be configured by calling `mtt::config::setValues`. Last External settings are loaded automatically during `Core` creation. Besides identification (hashId), Internal settings are not saved and if needed should be configured before `Core` creation.
+To configure library parameters, configuration is accessible through `mtt::config` namespace. There are 2 types of configurations, Internal and External. They can be configured by calling `mtt::config::setValues`. Settings are saved/loaded automatically. Besides client identification (hashId), Internal settings are not saved and if needed should be configured before `Core` creation.
 
 ```cpp
 
