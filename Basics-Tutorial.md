@@ -130,7 +130,7 @@ To get general information about current state of progress you can call methods 
 
 Use Files object `Torrent::getFiles` for detailed files control. By default all torrent files are selected for download. You can get current selection by calling `Files::getSelection` and set all by `Files::select` or specific file by index `Files::select`. Additionally you can select download priority (order) by calling `Files::setPriority`.
 
-All files are saved to default download location in `mtt::config`. If you want to change this location, call `Files::setLocationPath`. If files already exist, they will be moved to new path.
+All files are saved to default download location in `mtt::config`. If you want to change this location, call `Files::setLocationPath`. If files already exist, they can be moved to new path.
 
 ```cpp
 auto& files = torrent->getFiles();
