@@ -153,7 +153,7 @@ if (!torrent->selectionFinished())
 	std::cout << "Selection progress: " << torrent->selectionProgress() * 100 << "%%\n";
 ```
 
-If there is detected any change to saved files outside of the library, they will be checked before torrent can start. You can get current check progress with `Files::checkingProgress`. Check can be also forced by calling `Files::startCheck`.
+If there is any detected change to saved files outside of the library, they will need to be checked before torrent can start. You can get current check progress with `Files::checkingProgress`. Check can be also forced by calling `Files::startCheck`.
 
 ### Downloading
 
