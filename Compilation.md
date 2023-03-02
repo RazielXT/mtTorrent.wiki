@@ -8,21 +8,20 @@ mtTorrent is currently distributed with:
 For compilation of mtTorrent library you need:
 * Asio for networking ([Home](https://think-async.com/Asio/), [Git](https://github.com/chriskohlhoff/asio))
 * optionally for HTTPS support OpenSSL ([Home](https://www.openssl.org))
-* ImGui for SdkGuiExample project ([Git](https://github.com/ocornut/imgui))
+* Qt for Gui example client (version 6.2+)
 
-Asio and ImGui are included as git submodules
+Asio and is included as git submodule
 
 #### Compilation targets
 Visual Studio:
-* Library supports static/dynamic library, MT/MD compilation configurations. Default Visual Studio compilation targets are for dynamic library with /MD (dynamically linked build of the Visual C++ runtime library).
+* Library supports static/dynamic library, MT/MD compilation configurations. Default Visual Studio compilation targets are for static library.
 
 CMake:
-* Select library type in [mtTorrent/CMakeLists.txt](https://github.com/RazielXT/mtTorrent/blob/master/mtTorrent/CMakeLists.txt#L108)
+* Select library type in [mtTorrent/CMakeLists.txt](https://github.com/RazielXT/mtTorrent/blob/master/mtTorrent/CMakeLists.txt#L110)
 
 #### Compilation projects
 Current projects include:
 * mtTorrent - main project containing full library
-* SdkExample - example usage of mtTorrent API
-* SdkGuiExample - similar example but with Gui
-* mtTorrentLiteGui - (Windows only) example usage of mtTorrent library in bigger .NET GUI project
+* SdkExample - example usage of mtTorrent API in console application
+* mtTorrentGui - example usage of mtTorrent library in Gui application, using Qt
 * countryIpListParser - utility for creating packed file used for country by ip lookup, optional
