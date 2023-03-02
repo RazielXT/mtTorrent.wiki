@@ -14,7 +14,7 @@
 Repository includes [SdkExample](https://github.com/RazielXT/mtTorrent/tree/master/SdkExample) project showing usage of mtTorrent C++ API. Shortest downloading code can look like this:
 
 ```cpp
-#include "Api/Core.h"
+#include "mtTorrent/Api/Core.h"
 #include <thread>
 #include <chrono>
 #include <iostream>
@@ -66,11 +66,11 @@ You can remove torrent, and optionally downloaded files, by calling `Core::remov
 ```cpp
 core->removeTorrent(torrent, true);
 // or
-core->removeTorrent(torrent->getFileInfo().info.hash, true);
+core->removeTorrent(torrent->hash(), true);
 ```
 ### Torrent info
 
-Using torrent object, you can access and control its current state. To start downloading call `Torrent::start`, to stop downloading or any other active task (as metadata download or file checks) call `Torrent::stop`. To find out if torrent was started you can call `Torrent::isStarted`. To get information about currently running state use `Torrent::getState`.
+Using torrent object, you can access and control its current state. To start downloading call `Torrent::start`, to stop downloading or any other active task (as metadata download or file checks) call `Torrent::stop`. To find out if torrent was started you can call `Torrent::started`. To get information about currently running state use `Torrent::getState`.
 
 ```cpp
 auto state = torrent->getState();
@@ -83,8 +83,6 @@ case mttApi::Torrent::State::Stopping:
 	break;
 case mttApi::Torrent::State::Stopped:
 	break;
-case mttApi::Torrent::State::Interrupted:
-	break;
 case mttApi::Torrent::State::CheckingFiles:
 	break;
 case mttApi::Torrent::State::DownloadingMetadata:
@@ -93,26 +91,29 @@ default:
 }
 ```
 
-`Torrent::State::Interrupted` is set in case torrent failed in its task and had to be automatically stopped. To get happened error call `Torrent::getLastError`.
+If torrent fails to continue (file errors eg.) it automatically switches to state Stopped. To get error code call `Torrent::getLastError`.
 
-Torrent files (.torrent) contain all metadata information needed to start downloading. This includes list of files, pieces (segments to be downloaded individually) or creation info. To get parsed torrent file info call `Torrent::getFileInfo`.
+Torrent files (.torrent) contain all metadata information needed to start downloading. This includes list of files, pieces (segments to be downloaded individually) or creation info. To get parsed torrent file info call `Torrent::getMetadata`.
 ```cpp
-auto& torrentFile = torrent->getFileInfo();
+auto& torrentFile = torrent->getMetadata();
 
 if (!torrentFile.about.createdBy.empty())
 	std::cout << "Torrent created by " << torrentFile.about.createdBy << std::endl;
 
 for (auto& file : torrentFile.info.files)
 {
-	std::cout << "File: " << file.path.back() << std::endl;
+	std::cout << "File: " << file.name << std::endl;
 	std::cout << "File size: " << file.size << std::endl;
 
 	//subdirectory
-	if (file.path.size() > 1)
+	if (!file.path.empty())
 	{
 		std::string fileDirectory;
-		for (size_t i = 0; i < file.path.size() - 1; i++)
-			fileDirectory += file.path[i] + "/";
+		for (auto& p : file.path)
+		{
+			fileDirectory += p;
+			fileDirectory += '/';
+		}
 
 		std::cout << "Directory: " << fileDirectory << std::endl;
 	}
@@ -124,34 +125,35 @@ std::cout << "Torrent divided into " << torrentFile.info.pieces.size() << " piec
 To get general information about current state of progress you can call methods such as:
 * `Torrent::finished`, `Torrent::selectionFinished` - all (selected) files in torrent were downloaded
 * `Torrent::progress`, `Torrent::selectionProgress` - progress of downloading in range of 0-1
-* `Torrent::getFilesProgress` - progress in range of 0-1 for each file separately and count of finished pieces
 * `Torrent::downloaded` - finished sum in bytes
+* `Files::getProgress` - progress in range of 0-1 for each file separately and count of finished pieces
 
-By default all torrent files are selected for download. You can get current selection by calling `Torrent::getFilesSelection` and set all by `Torrent::selectFiles` or specific file by index `Torrent::selectFile`. Additionally you can select download priority (order) by calling `Torrent::setFilesPriority`.
+Use Files object `Torrent::getFiles` for detailed files control. By default all torrent files are selected for download. You can get current selection by calling `Files::getSelection` and set all by `Files::select` or specific file by index `Files::select`. Additionally you can select download priority (order) by calling `Files::setPriority`.
 
-All files are saved to default download location in `mtt::config`. If you want to change this location, call `Torrent::setLocationPath`. If files already exist, they will be moved to new path.
+All files are saved to default download location in `mtt::config`. If you want to change this location, call `Files::setLocationPath`. If files already exist, they will be moved to new path.
 
 ```cpp
-auto selection = torrent->getFilesSelection();
+auto& files = torrent->getFiles();
+auto selection = files.getSelection();
 
 std::vector<bool> newSelection;
-std::vector<mtt::Priority> newPriority;
 
-for (auto s : selection.files)
-{
+for (const auto& s : selection)
 	newSelection.push_back(!s.selected);
-	newPriority.push_back(mtt::Priority::High);
-}
 
-torrent->selectFiles(newSelection);
-torrent->setFilesPriority(newPriority);
-torrent->setLocationPath("path/to/new/download/path");
+files.select(newSelection);
+
+//select by index
+files.select(5, true);
+files.setPriority(4, mtt::PriorityHigh);
+
+files.setLocationPath("path/to/new/download/path", true);
 
 if (!torrent->selectionFinished())
 	std::cout << "Selection progress: " << torrent->selectionProgress() * 100 << "%%\n";
 ```
 
-If there is detected any change to saved files outside of the library, they will be checked before torrent can start. You can get current check progress with `Torrent::checkingProgress`. Check can be also forced by calling `Torrent::checkFiles`.
+If there is detected any change to saved files outside of the library, they will be checked before torrent can start. You can get current check progress with `Files::checkingProgress`. Check can be also forced by calling `Files::startCheck`.
 
 ### Downloading
 
@@ -161,21 +163,14 @@ auto& transfer = torrent->getFileTransfer();
 
 std::cout << "Current download speed: " << transfer.getDownloadSpeed() << " bytes per second" << std::endl;
 
-auto peers = transfer.getPeersInfo();
-
-std::cout << "Currently connected to " << peers.size() << " peers" << std::endl;
-
-for (auto& peer : peers)
-	std::cout << "Address " << peer.address << ", speed " << peer.downloadSpeed << ", torrent client " << peer.client << std::endl;
-
-std::cout << "Currently downloading " << transfer->getCurrentRequestsCount() << " pieces" << std::endl;
+std::cout << "Currently downloading " << transfer.getCurrentRequests().size() << " pieces" << std::endl;
 ```
 
 ### Magnet
 
-In case torrent is added using magnet link, torrent file metadata needs to be downloaded from other peers before download can start. You can access metadata download progress information using `mttApi::MagnetDownload` from `Torrent::getMagnetDownload`. **If there is no magnet information, this object is nullptr**. You can check current state using `MagnetDownload::getState`. Object also offers readable logs using `MagnetDownload::getDownloadLog`.
+In case torrent is added using magnet link, torrent file metadata needs to be downloaded from other peers before download can start. You can access metadata download progress information using `mttApi::MetadataDownload` from `Torrent::getMetadataDownload`. **If there is no magnet information, this object is nullptr**. You can check current state using `MetadataDownload::getState`. Object also offers readable logs using `MetadataDownload::getDownloadLog`.
 ```cpp
-if (auto magnet = torrent->getMagnetDownload())
+if (auto magnet = torrent->getMetadataDownload())
 {
 	mtt::MetadataDownloadState state = magnet->getState();
 
@@ -200,8 +195,14 @@ auto& peers = torrent->getPeers();
 std::cout << "Found peers " << peers.receivedCount() << std::endl;
 std::cout << "Connected peers " << peers.connectedCount() << std::endl;
 
+auto peersInfo = peers.getConnectedPeersInfo();
+
+for (const auto& peer : peersInfo)
+	std::cout << "Address " << peer.address << ", speed " << peer.downloadSpeed << ", torrent client " << peer.client << std::endl;
+
 auto sources = peers.getSourcesInfo();
-for (auto source : sources)
+
+for (const auto& source : sources)
 {
 	if(source.state >= mtt::TrackerState::Connected)
 		std::cout << source.hostname << " has " << source.peers << " peers" << std::endl;
@@ -220,16 +221,16 @@ Peers can provide information about peer country based on its address. To use th
 You can register to be notified about some events. To register to Alerts about events call `Core::registerAlerts` with flags where you logical OR all wanted `mtt::AlertId` alert types. To check for occurred alerts, you need to periodically call `Core::popAlerts`. Based on alert id, `mtt::AlertMessage` can be cast to specific message subtype.
 
 ```cpp
-core->registerAlerts(mtt::Alerts::Id::MetadataFinished | mtt::Alerts::Category::Torrent);
+core->registerAlerts(mtt::Alerts::Id::MetadataInitialized | mtt::Alerts::Category::Torrent);
 
 //...
 
 auto alerts = core->popAlerts();
 for (auto& alert : alerts)
 {
-	if (alert->id == mtt::Alerts::Id::MetadataFinished)
+	if (alert->id == mtt::Alerts::Id::MetadataInitialized)
 	{
-		std::cout << alert->getAs<mtt::MetadataAlert>()->torrent->name() << " metadata finished" << std::endl;
+		std::cout << alert->getAs<mtt::MetadataAlert>()->torrent->name() << " metadata loaded" << std::endl;
 	}
 	else if (alert->id == mtt::Alerts::Id::TorrentAdded)
 	{
@@ -257,6 +258,6 @@ auto settings = mtt::config::getExternal();
 settings.files.defaultDirectory = "./";
 mtt::config::setValues(settings.files);
 
-settings.dht.enable = true;
+settings.dht.enabled = true;
 mtt::config::setValues(settings.dht);
 ```
