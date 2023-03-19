@@ -125,7 +125,7 @@ std::cout << "Torrent divided into " << torrentFile.info.pieces.size() << " piec
 To get general information about current state of progress you can call methods such as:
 * `Torrent::finished`, `Torrent::selectionFinished` - all (selected) files in torrent were downloaded
 * `Torrent::progress`, `Torrent::selectionProgress` - progress of downloading in range of 0-1
-* `Torrent::downloaded` - finished sum in bytes
+* `Torrent::finishedBytes`, `Torrent::finishedSelectedBytes` - finished sum in bytes
 * `Files::getProgress` - progress in range of 0-1 for each file separately and count of finished pieces
 
 Use Files object `Torrent::getFiles` for detailed files control. By default all torrent files are selected for download. You can get current selection by calling `Files::getSelection` and set all by `Files::select` or specific file by index `Files::select`. Additionally you can select download priority (order) by calling `Files::setPriority`.
@@ -161,7 +161,7 @@ You can check current downloading state information with `mttApi::FileTransfer` 
 ```cpp
 auto& transfer = torrent->getFileTransfer();
 
-std::cout << "Current download speed: " << transfer.getDownloadSpeed() << " bytes per second" << std::endl;
+std::cout << "Current download speed: " << transfer.downloadSpeed() << " bytes per second" << std::endl;
 
 std::cout << "Currently downloading " << transfer.getCurrentRequests().size() << " pieces" << std::endl;
 ```
@@ -198,7 +198,7 @@ std::cout << "Connected peers " << peers.connectedCount() << std::endl;
 auto peersInfo = peers.getConnectedPeersInfo();
 
 for (const auto& peer : peersInfo)
-	std::cout << "Address " << peer.address << ", speed " << peer.downloadSpeed << ", torrent client " << peer.client << std::endl;
+	std::cout << "Address " << peer.address << ", speed " << peer.stats.downloadSpeed << ", torrent client " << peer.client << std::endl;
 
 auto sources = peers.getSourcesInfo();
 
