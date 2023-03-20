@@ -17,7 +17,7 @@ Visual Studio:
 * Library supports static/dynamic library, MT/MD compilation configurations. Default Visual Studio compilation targets are for static library.
 
 CMake:
-* Select library type in [mtTorrent/CMakeLists.txt](https://github.com/RazielXT/mtTorrent/blob/master/mtTorrent/CMakeLists.txt#L110)
+* Select library type in [mtTorrent/CMakeLists.txt](https://github.com/RazielXT/mtTorrent/blob/master/mtTorrent/CMakeLists.txt#L3)
 
 #### Compilation projects
 Current projects include:
