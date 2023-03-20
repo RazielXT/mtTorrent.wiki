@@ -41,10 +41,8 @@ nmake
 nmake install
 ```
 
-After custom build qt.conf might be missing:
+After custom build qt.conf might be missing, add file qt.conf to C:\qtpath\lib-static\bin\ with content (your version path):
 ```
-Add file qt.conf to C:\qtpath\lib-static\bin\ with content (your version path):
-
 [Paths]
 Documentation=../../Docs/Qt-6.4.1
 Examples=../../Examples/Qt-6.4.1
