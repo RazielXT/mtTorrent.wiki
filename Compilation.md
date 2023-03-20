@@ -10,7 +10,7 @@ For compilation of mtTorrent library you need:
 * optionally for HTTPS support OpenSSL ([Home](https://www.openssl.org))
 * Qt for Gui example client (version 6.2+)
 
-Asio and is included as git submodule
+Asio is included as git submodule
 
 #### Compilation targets
 Visual Studio:
