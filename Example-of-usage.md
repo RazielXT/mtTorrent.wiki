@@ -174,11 +174,11 @@ if (auto magnet = torrent->getMetadataDownload())
 {
 	mtt::MetadataDownloadState state = magnet->getState();
 
-	if(!state.finished && state.partsCount)
+	if (!state.finished && state.partsCount)
 		std::cout << "Metadata  progress " << state.receivedParts << "/" << state.partsCount << std::endl;
 
 	std::vector<std::string> logs;
-	if (auto count = magnet->getDownloadLog(logs, 0))
+	if (auto count = magnet->getDownloadLog(logs))
 	{
 		for (auto& log : logs)
 			std::cout << "Metadata log: " << log << std::endl;
@@ -204,7 +204,7 @@ auto sources = peers.getSourcesInfo();
 
 for (const auto& source : sources)
 {
-	if(source.state >= mtt::TrackerState::Connected)
+	if (source.state >= mtt::TrackerState::Connected)
 		std::cout << source.hostname << " has " << source.peers << " peers" << std::endl;
 }
 
