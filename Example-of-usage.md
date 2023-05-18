@@ -91,7 +91,7 @@ default:
 }
 ```
 
-If torrent fails to continue (file errors eg.) it automatically switches to state Stopped. To get error code call `Torrent::getLastError`.
+If torrent fails to continue (file errors e.g.) it automatically switches to state Stopped. To get error code call `Torrent::getLastError`.
 
 Torrent files (.torrent) contain all metadata information needed to start downloading. This includes list of files, pieces (segments to be downloaded individually) or creation info. To get parsed torrent file info call `Torrent::getMetadata`.
 ```cpp
